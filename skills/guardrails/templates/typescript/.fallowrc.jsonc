@@ -49,13 +49,16 @@
 	"boundaries": {
 		// First match wins; a zone per real dependency rule, never one per directory
 		"zones": [
+			{ "name": "config", "patterns": ["*.config.{ts,mjs}", "config/**"] },
 			{ "name": "packages", "patterns": ["packages/**"] },
 			{ "name": "app", "patterns": ["src/**"] },
 		],
+		"coverage": { "requireAllFiles": true },
 		"rules": [
+			{ "from": "config", "allow": ["config", "packages"] },
 			// A package importing the app breaks its build and its reuse
 			{ "from": "packages", "allow": ["packages"] },
-			{ "from": "app", "allow": ["app", "packages"] },
+			{ "from": "app", "allow": ["app", "config", "packages"] },
 		],
 	},
 }

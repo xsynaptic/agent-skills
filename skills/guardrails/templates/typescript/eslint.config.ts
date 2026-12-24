@@ -8,7 +8,6 @@ import path from 'node:path';
 import tseslint from 'typescript-eslint';
 
 // ESLint walks gitignored paths unless told
-// Hoisted, since unicorn reads a call inside `defineConfig` as a side effect
 const gitignored = includeIgnoreFile(path.join(import.meta.dirname, '.gitignore'));
 
 // Globals Node lacks; `window` in server code is a bug that the DOM lib hides from tsc
@@ -53,7 +52,6 @@ export default defineConfig(
 			'unicorn/prefer-combined-guards': 'off',
 			// Fixes to ES2025 helpers the es2023 lib rejects
 			'unicorn/prefer-iterator-to-array': 'off',
-			// Rewrites a flat guard-clause ladder into a ternary chain
 			'unicorn/prefer-ternary': 'off',
 			// Blows a one-line tag comment up into three lines
 			'unicorn/single-line-block-comment-style': 'off',

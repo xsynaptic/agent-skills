@@ -34,6 +34,7 @@ Licences and advisories are a **gap** in the gate; `pnpm audit` runs as an audit
 - One config file per tool, at the root. Use `.ts` wherever the tool can load it.
 - Caches go in `node_modules/.cache/<tool>/`, audit reports in `.cache/`, scratch files in `temp/`. All three are gitignored, and so is `.claude/worktrees/`.
 - Imports go through `#` subpaths declared in `package.json` `imports`, with explicit `.ts` extensions.
+- Code that a build config such as `astro.config.ts` imports lives in `config/` beside it, under its own `#config/*` subpath.
 - Browser code lives in directories that ESLint gives browser globals. Everything else sees Node's globals. A Node module that has to live in a browser directory imports `process` and `Buffer` from `node:`.
 - File names are kebab-case, which `unicorn/filename-case` enforces.
 
@@ -56,6 +57,8 @@ The ESLint and Fallow templates fail any suppression that no longer suppresses a
 - **`fallow fix` stays out of `fix`.** It strips `export` from unused exports and edits `package.json`, so it unexports work an agent has not wired up yet.
 - **A cognitive ceiling is a per-unit regression detector.** Give each unit its own `thresholdOverrides` entry at its measured score plus 2: an exact ceiling fires on any incidental edit and trains a reflex bump, and one shared ceiling hides growth. Read actuals from `threshold_overrides[].metrics` in `health --complexity --format json`.
 - **Astro markup scores as one `<template>` unit**, so every `class:list` ternary adds to it. The fix is a subcomponent; hoisting class lists into frontmatter only moves the score.
+- **Boundary zones fail open.** A zone with no entry in `rules` can import anything, one listed below a broader zone loses its files to it, and a file in no zone goes unchecked if `allowUnmatched` matches it. After editing zones, run `fallow list --boundaries` and confirm every zone has files and a rule.
+- **`health.ignore` also silences the `css-*` rules in `fallow audit`.** Where only one rule is the problem, an `overrides` entry for those files turns off that rule alone.
 
 ## Growing the guardrails
 
