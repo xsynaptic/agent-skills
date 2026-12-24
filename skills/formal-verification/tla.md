@@ -33,6 +33,15 @@ The tie to the code: one path, written once in `witness.tla`, that TLC confirms 
 - `Path` is a sequence of `[step |-> "<Action>", seen |-> <Observed>]`. `WitnessNext` lets environment actions run freely while unsettled and takes the next reader step only once settled and matching. `PathNotReplayed` is the invariant TLC must break.
 - The test parses `Path` from the file, asserts its own step names equal the path's, then performs each step and polls the observables until they equal `seen`. A step whose observables do not change needs an arrival marker of its own (a status message, say), or the poll passes before the step lands.
 
+## Two models across a seam
+
+When one model multiplies two loosely coupled parts into a state space too slow to check, split it along the seam the code already has: one model per side, each holding the other as its environment, both checked against one contract (assume-guarantee).
+
+- Shared definitions (the element both sides use, the contract) go in one module beside the models, named for what it holds (`decks.tla`). `EXTENDS decks` finds it there.
+- Each side holds, as a rule with a mutant, every assumption the other makes of it. A rule that holds only for the two together becomes one rule per side plus the link between them, and both specs say so.
+- Derive a contract set from the offering side's reachable states (dump them once with `-dump`), never by hand. Soundness is an ordinary invariant (`Offer \in Contract`). For exactness, add the `contract` claim that `claims.ts` describes, which makes the wrapper fail unless every member is reached: keep the members seen so far in a TLC register (`TLCGet`, `TLCSet`) that the `ASSUME` first sets to `{}`.
+- Before deleting the combined model, confirm the split once: each side, as an `INSTANCE` under a refinement mapping, is a `PROPERTY` of the combined spec that holds, and goes red when the contract is narrowed.
+
 ## Chart
 
 When the operator wants to see how a model behaves, draw it with [scripts/chart.ts](scripts/chart.ts). The script turns the model's reachable states into a Mermaid chart, using a view module you write to name each state and step in the reader's words; `--help` lists what the view exports. Keep the view, any narrowing module and the output in the scratchpad unless the operator asks to keep them, and open `chart.html` to show the result. A chart only shows what the model contains, so it is for reviewing behaviour, not for detecting drift.
@@ -40,7 +49,7 @@ When the operator wants to see how a model behaves, draw it with [scripts/chart.
 ## Setup
 
 1. Copy [templates/tla/](templates/tla/) into `verify/models/`, then run the project's formatter. The wrapper is project-local and runs on Node's type stripping.
-2. Bring the pins current: the TLC release in the jar URL, the jar's sha256, the base image digests, and the tag, which names the TLC version. Coverage rows and traces are read from TLC's text output, held stable by the jar pin; `-tool` mode prints numbered messages and is the upgrade path.
+2. Bring the pins current: the commit of the newest dated tag in `tlaplus/tlaplus` (`git ls-remote --tags https://github.com/tlaplus/tlaplus.git '20*^{}'`), the image tag, which is that dated tag, and the base image digests. TLC is built from source because the project replaces the `v1.8.0` jar on every commit and leaves soundness fixes out of 1.7. Coverage rows and traces are read from TLC's text output, held stable by the commit pin; `-tool` mode prints numbered messages and is the upgrade path.
 3. `"check-models": "node verify/models/check-models.ts"`.
 
 Done when `pnpm check-models` passes with an empty `claims`.

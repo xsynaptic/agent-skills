@@ -9,11 +9,13 @@ TLA+ and Lean check a hand-written **model** of the code, never the code itself,
 - Make explicit each decision the code leaves implicit, since two implementations of one rule drift there: absent versus explicit false, `NULL` in a `WHERE` (dropped) versus in a selected column (a value), how the query builder renders an empty `IN` list, timestamp precision lost across a runtime boundary, and whether a purge rebuilds a cache key from the row after a write when the key was built from the row before it.
 - The real engine (the database, the compiled query, the runtime) outranks the model on what it decides: parenthesization, casts, collation, date parsing, clock precision.
 - Show with one example that the model's assumptions can all hold at once, since contradictory assumptions prove anything.
-- A model's prose is its **source map** and the decisions it makes explicit. Its `spec` file names the code it covers, and a definition named differently from its code symbol names that symbol. `grep -rl <path>` over every `verify/` folder then finds every model of a file. The `spec` file also records the **sync commit**, the last commit the model was confirmed against.
+- A model's prose is its **source map** and the decisions it makes explicit. Its `spec` file names the code it covers, and a definition named differently from its code symbol names that symbol. `grep -rl <path>` over every `verify/` folder then finds every model of a file.
 
 ## When a check goes red or drifts
 
-A passing check only shows that each model is consistent with itself, not that it still matches the code. To confirm that it does, list the commits since the sync commit that touch a file its source map names (`git log <sync commit>..HEAD -- <files>`), then look for covered code the source map no longer names: a covered function renamed, split or moved, and new code that writes the state the model guards. Read each change against the model itself rather than trusting its commit message, and decide whether it leaves the model unaffected or falls under one of the causes below. Once the model describes the code at the commit you read up to, move the sync commit there.
+A passing check only shows that each model is consistent with itself, not that it still matches the code. When you change a file a model names, update the model in the same change, or say in the hand-off that it is unaffected.
+
+To audit a model you suspect has drifted, list the commits to its covered files since the model itself last changed (`git log "$(git log -1 --format=%H -- <model folder>)"..HEAD -- <files>`), then look for covered code the source map no longer names: a covered function renamed, split or moved, and new code that writes the state the model guards. Read each change against the model itself rather than trusting its commit message, and decide whether it leaves the model unaffected or falls under one of the causes below.
 
 Take the verdict from the tool's exit code (`lake build --wfail`, TLC), and fix a tool error before reading anything into the run. A red check, or a change to a file that a model names, has one of three causes:
 
