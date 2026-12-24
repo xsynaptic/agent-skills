@@ -41,7 +41,6 @@ export default defineConfig(
       "perfectionist/sort-modules": "off",
       // JSON speaks `null` for absent
       "unicorn/no-null": "off",
-      // Rewrites a flat guard-clause ladder into a ternary chain
       "unicorn/prefer-ternary": "off",
     },
   },
