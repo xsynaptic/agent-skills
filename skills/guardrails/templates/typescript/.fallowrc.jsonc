@@ -4,28 +4,32 @@
 	"cache": { "dir": "node_modules/.cache/fallow" },
 	"rules": {
 		// Dead code and dependency hygiene belong to knip
-		"unused-files": "off",
-		"unused-exports": "off",
-		"unused-types": "off",
-		"unused-enum-members": "off",
-		"unused-class-members": "off",
-		"unused-dependencies": "off",
-		"unused-dev-dependencies": "off",
-		"unused-optional-dependencies": "off",
-		"unlisted-dependencies": "off",
-		"unresolved-imports": "off",
-		"duplicate-exports": "off",
-		"type-only-dependencies": "off",
-		"test-only-dependencies": "off",
-		"dev-dependencies-in-production": "off",
-		"unused-dependency-overrides": "off",
-		"misconfigured-dependency-overrides": "off",
+		"unused-file": "off",
+		"unused-export": "off",
+		"unused-type": "off",
+		"unused-enum-member": "off",
+		"unused-class-member": "off",
+		"unused-dependency": "off",
+		"unused-dev-dependency": "off",
+		"unused-optional-dependency": "off",
+		"unlisted-dependency": "off",
+		"unresolved-import": "off",
+		"duplicate-export": "off",
+		"type-only-dependency": "off",
+		"test-only-dependency": "off",
+		"dev-dependency-in-production": "off",
+		"unused-dependency-override": "off",
+		"misconfigured-dependency-override": "off",
 		// Cycles belong to fallow, and these two default to warn, which never fails the gate
 		"re-export-cycle": "error",
 		"package-cycle": "error",
-		// Reported only by `dead-code --stale-suppressions`, which the suppressions job runs
-		"stale-suppressions": "error",
-		"require-suppression-reason": "error",
+		// So do duplication and complexity
+		"code-duplication": "error",
+		"high-cognitive-complexity": "error",
+		"high-cyclomatic-complexity": "error",
+		// Reported only by `dead-code --only-rules suppressions`, which the suppressions job runs
+		"stale-suppression": "error",
+		"missing-suppression-reason": "error",
 	},
 	"health": {
 		// ESLint scores neither cognitive complexity nor a template, so this is the one ceiling on either
@@ -40,11 +44,9 @@
 			},
 		],
 	},
-	"duplicates": {
+	"duplication": {
 		// Below 70 the report is mostly shared idiom rather than shared logic
 		"minTokens": 70,
-		// The only setting that fails a dupes run, and zero means no limit; this low, any clone group fails
-		"threshold": 0.001,
 	},
 	"boundaries": {
 		// First match wins; a zone per real dependency rule, never one per directory
