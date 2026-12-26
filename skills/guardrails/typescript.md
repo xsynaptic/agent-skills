@@ -19,7 +19,7 @@ Licences and advisories are a **gap** in the gate; `pnpm audit` runs as an audit
 [`templates/typescript/`](templates/typescript/) holds the house configuration. The notes in it are reasons, so keep them in the copy. Commands assume pnpm.
 
 1. **Survey.** Read `package.json`, the lockfile, and any config these tools already have. Pin to the installed majors, and check each template against its tool's docs for that version.
-2. **Install** as devDependencies: `typescript@^6 @types/node eslint @eslint/js typescript-eslint eslint-plugin-unicorn eslint-plugin-perfectionist @eslint-community/eslint-plugin-eslint-comments globals jiti prettier knip fallow lefthook vitest`. Keep TypeScript on 6 until typescript-eslint supports 7, because it refuses to load under 7. ESLint needs `jiti` to load a `.ts` config.
+2. **Install** as devDependencies: `typescript@^6 @types/node eslint @eslint/js typescript-eslint eslint-plugin-unicorn eslint-plugin-perfectionist @eslint-community/eslint-plugin-eslint-comments globals jiti prettier knip fallow@^4 lefthook vitest`. Keep TypeScript on 6 until typescript-eslint supports 7, because it refuses to load under 7. ESLint needs `jiti` to load a `.ts` config. Install lefthook only here, never through Homebrew: the git hook runs a `lefthook` on `PATH` ahead of the project's.
 3. **Copy the templates**, then fit their globs to the repo's layout.
 4. **Wire the gate.** Add the scripts `"check": "lefthook run check"` and `"fix": "lefthook run fix"`, then run `pnpm exec lefthook install`. pnpm blocks lefthook's postinstall unless `allowBuilds` in `pnpm-workspace.yaml` lists `lefthook: true`, so without that entry the hooks don't install themselves. On pnpm 12.11+, deny fallow's bundled agent skills in the same file with `permissions: { fallow: { skills: false } }`: they duplicate this setup and hand dead code to fallow, and the denial stops pnpm offering them. Older pnpm rejects or warns on the key, so leave it out until the pin moves.
 5. **Go green.** Run `pnpm fix`, then `pnpm check`.
@@ -44,12 +44,13 @@ Licences and advisories are a **gap** in the gate; `pnpm audit` runs as an audit
 - Knip: `/** @public */` on a deliberate export
 - Fallow: `// fallow-ignore-next-line <issue> -- <reason>`, or `thresholdOverrides[].reason` in the config
 
-The ESLint and Fallow templates fail any suppression that no longer suppresses anything, and the Fallow template also fails one with no reason.
+The ESLint and Fallow templates fail any suppression that no longer suppresses anything, and the Fallow template also fails one with no reason. Fallow never reports a stale `complexity` suppression, so look for those in review.
 
 ## Existing repos
 
 - Turn the tools on in this order: tsconfig flags, then ESLint, then Knip, then Fallow.
 - Unicorn's fixers change behaviour at the edges (array-likes, sparse arrays, `this`), and its renames are mechanical (`args` becomes `arguments_`, `needsAdmin` becomes `isNeedsAdmin`).
+- Move a Fallow 3 repo with `fallow migrate v4 --write`, then finish by hand what it leaves: the Lefthook commands, and the rules it lets drop to `warn`. Take both from the templates.
 - Trace a Knip finding with `knip --trace-file <file> --trace-export <name>`.
 
 ## Fallow in practice
@@ -57,7 +58,7 @@ The ESLint and Fallow templates fail any suppression that no longer suppresses a
 - **`fallow fix` stays out of `fix`.** It strips `export` from unused exports and edits `package.json`, so it unexports work an agent has not wired up yet.
 - **A cognitive ceiling is a per-unit regression detector.** Give each unit its own `thresholdOverrides` entry at its measured score plus 2: an exact ceiling fires on any incidental edit and trains a reflex bump, and one shared ceiling hides growth. Read actuals from `threshold_overrides[].metrics` in `health --complexity --format json`.
 - **Astro markup scores as one `<template>` unit**, so every `class:list` ternary adds to it. The fix is a subcomponent; hoisting class lists into frontmatter only moves the score.
-- **Boundary zones fail open.** A zone with no entry in `rules` can import anything, one listed below a broader zone loses its files to it, and a file in no zone goes unchecked if `allowUnmatched` matches it. After editing zones, run `fallow list --boundaries` and confirm every zone has files and a rule.
+- **Boundary zones fail open.** A zone with no entry in `rules` can import anything, one listed below a broader zone loses its files to it, and a file in no zone goes unchecked if `allowUnmatched` matches it. After editing zones, run `fallow project boundaries` and confirm every zone has files and a rule.
 - **`health.ignore` also silences the `css-*` rules in `fallow audit`.** Where only one rule is the problem, an `overrides` entry for those files turns off that rule alone.
 
 ## Growing the guardrails
