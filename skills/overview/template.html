@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="overview-commit" content="SHORT_SHA" />
+    <title>PROJECT overview</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --page: light-dark(#f9fafb, #15181f);
+        --panel: light-dark(#ffffff, #1b1f27);
+        --line: light-dark(#e2e5e9, #3a404b);
+        --soft: light-dark(#4d5360, #9aa0ac);
+        --text: light-dark(#23272f, #d1d5db);
+        --bright: light-dark(#07090f, #f9fafb);
+        --accent: light-dark(#296775, #85d3db);
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--text);
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 2.5rem 1rem 4rem;
+      }
+      h1,
+      h2,
+      h3 {
+        color: var(--bright);
+        line-height: 1.25;
+      }
+      h2 {
+        margin-top: 3.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--line);
+      }
+      p,
+      ul,
+      ol {
+        max-width: 70ch;
+      }
+      a {
+        color: var(--accent);
+      }
+      code {
+        font:
+          0.88em ui-monospace,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+      }
+      .soft,
+      figcaption {
+        color: var(--soft);
+        font-size: 0.9rem;
+      }
+      figure {
+        margin: 1.25rem 0;
+      }
+      .mermaid {
+        margin: 0 0 0.5rem;
+        padding: 1rem;
+        overflow-x: auto;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        text-align: center;
+      }
+      .mermaid:not([data-processed]) {
+        visibility: hidden;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+      }
+      th,
+      td {
+        padding: 0.5rem 0.7rem;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>PROJECT</h1>
+      <p class="soft">
+        Surveyed <time datetime="YYYY-MM-DD">YYYY-MM-DD</time> at
+        <code>SHORT_SHA</code>
+      </p>
+
+      <p>EXECUTIVE SUMMARY</p>
+
+      <nav>
+        <a href="#system">The whole system</a>
+        <a href="#AREA">AREA</a>
+      </nav>
+
+      <section id="system">
+        <h2>The whole system</h2>
+        <figure>
+          <pre class="mermaid">
+flowchart LR
+  part["<b>Part</b><br>what it does"] -- "what crosses" --> store[("<b>Store</b>")]
+          </pre>
+          <figcaption>CAPTION</figcaption>
+        </figure>
+      </section>
+
+      <section id="AREA">
+        <h2>AREA</h2>
+        <figure>
+          <pre class="mermaid">
+erDiagram
+  PARENT ||--o{ CHILD : "has"
+          </pre>
+          <figcaption>CAPTION</figcaption>
+        </figure>
+        <p>WHAT THE DIAGRAM CANNOT SAY</p>
+      </section>
+    </main>
+    <script type="module">
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs";
+
+      const isDark = matchMedia("(prefers-color-scheme: dark)").matches;
+      const colours = isDark
+        ? {
+            panel: "#1b1f27",
+            node: "#1d3942",
+            group: "#23272f",
+            border: "#6c727f",
+            line: "#9aa0ac",
+            text: "#d1d5db",
+          }
+        : {
+            panel: "#ffffff",
+            node: "#e6f5f6",
+            group: "#f3f4f6",
+            border: "#9aa0ac",
+            line: "#6c727f",
+            text: "#23272f",
+          };
+      mermaid.initialize({
+        startOnLoad: false,
+        layout: "elk",
+        flowchart: { wrappingWidth: 320 },
+        theme: "base",
+        themeVariables: {
+          darkMode: isDark,
+          background: colours.panel,
+          primaryColor: colours.node,
+          primaryTextColor: colours.text,
+          primaryBorderColor: colours.border,
+          lineColor: colours.line,
+          clusterBkg: colours.group,
+          clusterBorder: colours.border,
+          edgeLabelBackground: colours.panel,
+          secondaryColor: colours.group,
+          tertiaryColor: colours.group,
+          tertiaryTextColor: colours.text,
+          noteBkgColor: colours.group,
+          noteTextColor: colours.text,
+          noteBorderColor: colours.border,
+          rowOdd: colours.panel,
+          rowEven: colours.group,
+          useGradient: false,
+          dropShadow: "none",
+        },
+      });
+      await mermaid.run();
+    </script>
+  </body>
+</html>
