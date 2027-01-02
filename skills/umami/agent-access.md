@@ -1,6 +1,6 @@
 # Agent Access
 
-An agent reads Umami through the instance's built-in MCP endpoint (`/mcp`, 3.4.0+) with an API key owned by a view-only user. A key carries its owner's permissions exactly, so the owner's team membership is the whole scope.
+An agent reads Umami through the instance's built-in MCP endpoint (`/mcp`) with an API key owned by a view-only user. A key carries its owner's permissions exactly, so the owner's team membership is the whole scope.
 
 ## Setup
 
@@ -41,7 +41,6 @@ Revoke by deleting the key. Stdio (`@umami/mcp`, pinned) is only for Umami Cloud
 - Organic search traffic on varied real devices that bounces in seconds is intent mismatch, not bots: check what else the page's name means.
 - Tracker re-run inflation ([tracker.md](tracker.md)) is quadratic per session: hourly pageview spikes over flat visits, and identical pageviews milliseconds apart in `get_events`. Totals carry it; path rankings do not.
 - `umami.track()` events and `data-umami-event` clicks take separate paths. Ask which one an event takes before trusting its history.
-- Property values filtered by event name are wrong before 3.3.1 (#4461).
 - Rows with hostname `localhost`, `127.0.0.1` or a LAN IP are local builds reporting to production ([tracker.md](tracker.md)). A `*.translate.goog` hostname is a real visitor reading through Google Translate.
 - `get_annotations` returns the team's dated notes. A view-only key cannot write them, so ask the operator to annotate each deploy that changes tracking.
 - The first events after a deploy can come from stale edge HTML. Judge a fix on sessions that start well after it.

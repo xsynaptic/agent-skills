@@ -7,7 +7,7 @@ description: Self-hosted Umami analytics. Use when upgrading an Umami instance o
 
 Umami runs as a Docker container against PostgreSQL. Its failures are quiet: after a bad upgrade the container boots, the dashboard renders and the logs read clean while no events are recorded. Treat nothing as working until a query against the data shows it.
 
-Checked against Umami 3.5.0. Agent access needs 3.4.0 or later; everything else applies to any 3.x.
+Checked against Umami 3.6.0.
 
 Read the file for the task at hand:
 
@@ -37,22 +37,21 @@ Run this whenever the image tag changes.
    ```
 6. Run `ANALYZE session; ANALYZE website_event;` after any migration that touched a large table. Bulk DML leaves planner stats stale, and queries that were fast stay slow until autovacuum catches up.
 7. Confirm events are arriving: `SELECT count(*) FROM website_event WHERE created_at > '<boot time>';` climbs at the instance's usual rate, and the user sees realtime data in the dashboard.
-
 8. Confirm the edge serves the new tracker: `curl -sI https://<beacon-host>/script.js` should show a `last-modified` matching the new image's build. Umami sends `script.js` with `max-age=86400`, so a CDN in front keeps serving the old tracker for up to a day; purge that one URL.
 
-The upgrade is done when steps 5, 7 and 8 pass. A dashboard that loads is not evidence; in the v2 to v3 case below it loaded normally while every event was dropped.
+The upgrade is done when steps 5, 7 and 8 pass.
 
 ## Upgrade footguns
 
 Three kinds of change pass every boot check and still break an instance. Look for them in the release notes and migration SQL.
 
-- **A behaviour change with no data migration.** When a release changes how stored data is interpreted (casing, trimming, enum values), rows written under the old rule stop matching. 3.2.0 lowercased login input but kept an exact-match lookup, locking out every mixed-case username until a later migration fixed the rows.
-- **A new required setting.** A check added in a release can refuse users who never needed the setting before. 3.3.1 answers 503 to any 2FA user while `TWO_FACTOR_ENCRYPTION_KEY` is unset.
-- **A query-time change.** A release can change how a metric is computed with no schema change, so historical numbers shift the moment it deploys (3.3.0 and bounce rate). Only the release notes say so.
+- **A behaviour change with no data migration.** When a release changes how stored data is interpreted (casing, trimming, enum values), rows written under the old rule stop matching.
+- **A new required setting.** A check added in a release can refuse users who never needed the setting before.
+- **A query-time change.** A release can change how a metric is computed with no schema change, so historical numbers shift the moment it deploys. Only the release notes say so.
 
 ## Baselined migrations
 
-Prisma can mark a migration applied without running it. In one v2 to v3 upgrade, `09_update_hostname_region` was recorded as applied while `session` still lacked its `region` column, and all tracking failed.
+Prisma can mark a migration applied without running it.
 
 Diagnose:
 
