@@ -49,7 +49,7 @@ When the operator wants to see how a model behaves, draw it with [scripts/chart.
 ## Setup
 
 1. Copy [templates/tla/](templates/tla/) into `verify/models/`, then run the project's formatter. The wrapper is project-local and runs on Node's type stripping.
-2. Bring the pins current: the commit of the newest dated tag in `tlaplus/tlaplus` (`git ls-remote --tags https://github.com/tlaplus/tlaplus.git '20*^{}'`), the image tag, which is that dated tag, and the base image digests. TLC is built from source because the project replaces the `v1.8.0` jar on every commit and leaves soundness fixes out of 1.7. Coverage rows and traces are read from TLC's text output, held stable by the commit pin; `-tool` mode prints numbered messages and is the upgrade path.
+2. Bring the pins current with [scripts/update-pins.ts](scripts/update-pins.ts), passing the copied `compose.yaml`; it moves the TLC commit and image tag to the newest dated build. Update the base image digests by hand ([models.md](models.md) has the command). To upgrade later, run it again and then `check-models`. TLC is built from source because the project replaces the `v1.8.0` jar on every commit and leaves soundness fixes out of 1.7. Coverage rows and traces are read from TLC's text output, held stable by the commit pin; `-tool` mode prints numbered messages and is the upgrade path.
 3. `"check-models": "node verify/models/check-models.ts"`.
 
 Done when `pnpm check-models` passes with an empty `claims`.
